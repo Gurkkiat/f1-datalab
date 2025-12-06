@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>F1 Sprint & Head-to-Head Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #050815;
+      --bg-panel: #0c1020;
+      --bg-panel-soft: #12172b;
+      --border-soft: #1f2937;
+      --accent-red: #e10600;
+      /* F1 red-ish */
+      --accent-yellow: #facc15;
+      --accent-blue: #3b82f6;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --chip-bg: #111827;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1f2937 0, #020617 55%, #000 100%);
+      color: var(--text-main);
+    }
+
+    /* Top nav bar – คล้าย F1.com */
+    .top-bar {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 32px;
+      background: #020308;
+      border-bottom: 1px solid #111827;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .logo-mark {
+      width: 26px;
+      height: 16px;
+      background: linear-gradient(90deg, var(--accent-red), #f97316);
+      border-radius: 999px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 14px;
+      font-size: 13px;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding-bottom: 2px;
+      border-bottom: 2px solid transparent;
+    }
+
+    .nav-links a.active {
+      color: #f9fafb;
+      border-color: var(--accent-red);
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 4px 10px;
+      border: 1px solid #374151;
+      background: #020617;
+      font-size: 11px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.9);
+      display: inline-block;
+      margin-right: 4px;
+    }
+
+    /* Page layout */
+    .page {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px 24px 32px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.4fr);
+      gap: 18px;
+      margin-bottom: 18px;
+      width: 100%;
+    }
+
+    .hero-main {
+      background: radial-gradient(circle at top left, #18212f 0, #050815 55%, #020617 100%);
+      border-radius: 16px;
+      padding: 18px 20px;
+      border: 1px solid #111827;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-main::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: conic-gradient(from 220deg,
+          transparent 0,
+          rgba(225, 6, 0, 0.25) 14%,
+          transparent 38%,
+          transparent 100%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .hero-tag span {
+      width: 22px;
+      height: 2px;
+      background: var(--accent-red);
+      border-radius: 999px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 0.03em;
+    }
+
+    .hero-sub {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .hero-highlight {
+      margin-top: 12px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .hero-chip {
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--text-main);
+    }
+
+    .hero-side {
+      background: var(--bg-panel);
+      border-radius: 16px;
+      padding: 14px 16px;
+      border: 1px solid #111827;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hero-side-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+
+    .hero-news-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #020617;
+      border: 1px solid #111827;
+      font-size: 12px;
+    }
+
+    .hero-news-tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent-yellow);
+    }
+
+    .hero-news-title {
+      font-size: 13px;
+      color: #f9fafb;
+    }
+
+    /* Main layout: only main (ไม่มี sidebar แล้ว) */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .two-column {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .three-column {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 1024px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .top-bar {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+    }
+
+    /* Summary cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border-radius: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .card-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .card-value {
+      font-size: 22px;
+      font-weight: 600;
+      color: #f9fafb;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--bg-panel);
+      border-radius: 14px;
+      padding: 14px 16px 16px;
+      border: 1px solid var(--border-soft);
+      margin-bottom: 16px;
+    }
+
+    .panel h2 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+
+    .panel p {
+      margin: 4px 0 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Section blocks (นักขับ / ทีม / สนาม / ฤดูกาล) */
+    .section-block {
+      margin-top: 24px;
+      margin-bottom: 8px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .section-kicker {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent-yellow);
+      margin-bottom: 4px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .section-desc {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .section-tags {
+      display: inline-flex;
+      gap: 6px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+
+    .section-tag-pill {
+      border-radius: 999px;
+      border: 1px solid #374151;
+      padding: 3px 8px;
+      background: #020617;
+    }
+
+    /* Table */
+    .table-wrapper {
+      border-radius: 10px;
+      border: 1px solid #1f2937;
+      overflow: hidden;
+      background: #020617;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .table-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .table-toolbar h2 {
+      margin: 0;
+    }
+
+    .table-toolbar p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .table-search {
+      min-width: 160px;
+      text-align: right;
+    }
+
+    .table-search input {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 12px;
+    }
+
+    .table-search input::placeholder {
+      color: #6b7280;
+    }
+
+    thead {
+      position: sticky;
+      top: 0;
+      background: #020617;
+      z-index: 1;
+    }
+
+    th,
+    td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #111827;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    tbody tr:nth-child(even) td {
+      background: #050816;
+    }
+
+    tbody tr:hover td {
+      background: #030712;
+    }
+
+    .tag {
+      display: inline-flex;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #111827;
+      color: var(--accent-yellow);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* การ์ดตารางที่ซ่อน / เลื่อนได้ */
+    .panel-collapsible {
+      background: #0b0b0f;
+      border-radius: 12px;
+      border: 1px solid #24242e;
+      padding: 12px 16px;
+      margin-top: 8px;
+    }
+
+    .panel-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #262633;
+    }
+
+    .panel-header-row h2 {
+      font-size: 16px;
+      margin: 0;
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    .chevron {
+      font-size: 18px;
+      color: #e5e7eb;
+      transition: transform 0.15s ease;
+    }
+
+    .chevron.open {
+      transform: rotate(90deg);
+    }
+
+    .scroll-table-wrapper {
+      margin-top: 10px;
+      max-height: 320px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border-radius: 8px;
+    }
+
+    .scroll-table-wrapper table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .scroll-table-wrapper th,
+    .scroll-table-wrapper td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #262633;
+      white-space: nowrap;
+    }
+
+    .scroll-table-wrapper th {
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: #9ca3af;
+      background: #111118;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .scroll-table-wrapper tbody tr:nth-child(even) td {
+      background: #111118;
+    }
+
+    .scroll-table-wrapper tbody tr:hover td {
+      background: #181822;
+    }
+
+    .chart-narrow {
+      max-width: 260px;
+      margin: 10px auto 0;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="top-left">
+      <div class="logo">
+        <img src="{{ url_for('static', filename='img/F1_App_Red_Logo_White_Background.png') }}"
+          style="height:30px; margin-right:8px; border-radius:10px;" />
+        <span>F1 DATA LAB</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#" class="active">Dashboard</a>
+        <a href="#drivers">Drivers</a>
+        <a href="#teams-circuits">Teams</a>
+        <a href="#seasons">Seasons</a>
+      </nav>
+    </div>
+    <div class="top-right">
+      <div class="pill">
+        <span class="live-dot"></span>Live · PostgreSQL: <strong>labdb</strong>
+      </div>
+      <div class="pill">
+        Local Time · <strong>{{ (driver_comparison|length > -1) and "Data Loaded" or "No Data" }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="page">
+    <!-- HERO SECTION -->
+    <div class="hero">
+      <div class="hero-main">
+        <div class="hero-inner">
+          <div class="hero-tag">
+            <span></span>
+            F1 Data Lab Dashboard
+          </div>
+          <h1 class="hero-title">Formula 1 World Championship (1950 - 2024)</h1>
+          <p class="hero-sub">
+            The dataset consists of all information on the Formula 1 races, drivers, constructors, qualifying, circuits,
+            lap times, pit stops, championships from 1950 till the latest 2024 season.
+          </p>
+          <div class="hero-highlight">
+            <div class="hero-chip">Database: labdb</div>
+            <div class="hero-chip">Data Engineering LAB</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <div class="layout">
+      <main>
+        <!-- SUMMARY CARDS (ภาพรวมทุกหมวด) -->
+        <div class="summary-grid">
+          <div class="card">
+            <div class="card-label">Total Drivers</div>
+            <div class="card-value">{{ summary.total_drivers }}</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Total Constructors</div>
+            <div class="card-value">{{ summary.total_constructors }}</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Total Races</div>
+            <div class="card-value">{{ summary.total_races }}</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Total Seasons</div>
+            <div class="card-value">{{ summary.total_seasons }}</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Sprint Races in DB</div>
+            <div class="card-value">{{ summary.total_sprint_races }}</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Main Race Results</div>
+            <div class="card-value">{{ summary.total_results }}</div>
+          </div>
+        </div>
+
+        <!-- =========================
+             SECTION: นักขับ · DRIVERS
+        ========================== -->
+        <section class="section-block" id="drivers">
+          <div class="section-header">
+            <div>
+              <div class="section-kicker">นักขับ · Drivers</div>
+              <h2 class="section-title">Driver Performance & Consistency</h2>
+              <p class="section-desc">
+                โฟกัสที่ผลงานของนักขับ: รายชื่อทั้งหมด, ความเสถียร (DNF), คะแนน Sprint,
+                Head-to-Head และแนวโน้มคะแนนรายปีของ Max vs Lando
+              </p>
+            </div>
+            <div class="section-tags">
+              <span class="section-tag-pill">DNF</span>
+              <span class="section-tag-pill">Sprint</span>
+              <span class="section-tag-pill">Head-to-Head</span>
+              <span class="section-tag-pill">Year-by-Year</span>
+            </div>
+          </div>
+
+          <!-- DRIVERS · BASIC LIST -->
+          <div class="panel">
+            <div class="table-toolbar">
+              <div>
+                <h2>Drivers</h2>
+                <p>
+                  แสดงรายชื่อนักขับทั้งหมดในฐานข้อมูล พร้อมหมายเลขรถ และทีมล่าสุดที่ลงแข่ง
+                  (ดึงจากผลการแข่งขันในตาราง <code>results</code>)
+                </p>
+              </div>
+              <div class="table-search">
+                <input type="text" id="driverSearch" placeholder="ค้นหาเช่นชื่อ, หมายเลข, ทีม..."
+                  onkeyup="filterTable('driversTable', 'driverSearch')" />
+              </div>
+            </div>
+
+            <div class="table-wrapper" style="max-height: 320px;">
+              <table id="driversTable">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Driver</th>
+                    <th>Number</th>
+                    <th>Team (latest)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for d in driver_basic_list %}
+                  <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ d.name }}</td>
+                    <td>{{ d.number if d.number is not none else '–' }}</td>
+                    <td>{{ d.team }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- DNF RATE PER DRIVER -->
+          <div class="panel">
+            <div class="table-toolbar">
+              <div>
+                <h2>DNF Rate per Driver</h2>
+                <p style="color: var(--text-muted); font-size:14px;">
+                  อัตราการไม่จบการแข่งขันของนักขับ (ยิ่งน้อย = รถ/ฝีมือ/เสถียรภาพดีกว่า)
+                </p>
+              </div>
+              <div class="table-search">
+                <input type="text" id="dnfSearch" placeholder="ค้นหาชื่อนักขับ..."
+                  onkeyup="filterTable('dnfTable', 'dnfSearch')" />
+              </div>
+            </div>
+
+            <div class="table-wrapper" style="max-height:300px;">
+              <table id="dnfTable">
+                <thead>
+                  <tr>
+                    <th>Driver</th>
+                    <th>Total Races</th>
+                    <th>DNF Count</th>
+                    <th>DNF Rate (%)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in dnf_rates %}
+                  <tr>
+                    <td>{{ row[1] }}</td>
+                    <td>{{ row[2] }}</td>
+                    <td>{{ row[3] }}</td>
+                    <td>{{ row[4] }}%</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TOP SPRINT DRIVERS -->
+          <div class="panel">
+            <div class="table-toolbar">
+              <div>
+                <h2>Top Sprint Drivers (คะแนนรวมสูงสุด)</h2>
+                <p>
+                  ข้อมูลนี้มาจากคำสั่ง:
+                  <code>SELECT d.forename||' '||d.surname, SUM(points) FROM sprint_results GROUP BY driverId</code>
+                  แสดงนักแข่งที่ทำคะแนน sprint ได้สูงสุดใน dataset นี้
+                </p>
+              </div>
+              <div class="table-search">
+                <input type="text" id="topSprintSearch" placeholder="ค้นหานักขับ..."
+                  onkeyup="filterTable('topSprintTable', 'topSprintSearch')" />
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table id="topSprintTable">
+                <thead>
+                  <tr>
+                    <th>Driver</th>
+                    <th>Total Sprint Points</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for d in drivers_data %}
+                  <tr>
+                    <td>{{ d.name }}</td>
+                    <td>{{ d.points }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <canvas id="driverBarChart" height="120" style="margin-top: 10px;"></canvas>
+          </div>
+
+          <!-- HEAD-TO-HEAD MAIN PANEL -->
+          <div class="panel">
+            <div class="table-toolbar">
+              <div>
+                <h2>Head-to-Head: Max Verstappen vs Lando Norris</h2>
+                <p>
+                  ใช้ข้อมูลจากทั้ง <code>results</code> (main race) และ
+                  <code>sprint_results</code> เพื่อเปรียบเทียบคะแนนรวม, จำนวนชัยชนะ,
+                  podium, DNF และ win rate ของ Max และ Lando
+                </p>
+              </div>
+              <div class="table-search">
+                <input type="text" id="headSearch" placeholder="กรองข้อมูลในตาราง..."
+                  onkeyup="filterTable('headToHeadTable', 'headSearch')" />
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table id="headToHeadTable">
+                <thead>
+                  <tr>
+                    <th>Driver</th>
+                    <th>Main Points</th>
+                    <th>Sprint Points</th>
+                    <th>Total Points</th>
+                    <th>Total Wins</th>
+                    <th>Main Podiums</th>
+                    <th>Main DNFs</th>
+                    <th>Total Races</th>
+                    <th>Win Rate (%)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for d in driver_comparison %}
+                  <tr>
+                    <td>{{ d.name }}</td>
+                    <td>{{ d.main_points }}</td>
+                    <td>{{ d.sprint_points }}</td>
+                    <td>{{ d.total_points }}</td>
+                    <td>{{ d.total_wins }}</td>
+                    <td>{{ d.main_podiums }}</td>
+                    <td>{{ d.main_dnfs }}</td>
+                    <td>{{ d.total_races }}</td>
+                    <td>{{ d.win_rate|round(1) }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+            <canvas id="headToHeadPointsChart" height="140" style="margin-top: 16px;"></canvas>
+
+            {% if driver_comparison|length == 2 %}
+            {% set d1 = driver_comparison[0] %}
+            {% set d2 = driver_comparison[1] %}
+            <div style="margin-top: 14px; font-size: 13px; color: var(--text-muted);">
+              {% if d1.total_points > d2.total_points %}
+              จากข้อมูลใน dataset นี้ <strong>{{ d1.name }}</strong> มีคะแนนรวม
+              <strong>{{ d1.total_points }}</strong> มากกว่า <strong>{{ d2.name }}</strong>
+              ({{ d2.total_points }}) และมี win rate ประมาณ
+              <strong>{{ d1.win_rate|round(1) }}%</strong> จึงถือว่า
+              <strong>{{ d1.name }}</strong> “มีโอกาสชนะมากกว่า” ในเชิงสถิติ
+              {% elif d2.total_points > d1.total_points %}
+              จากข้อมูลใน dataset นี้ <strong>{{ d2.name }}</strong> มีคะแนนรวม
+              <strong>{{ d2.total_points }}</strong> มากกว่า <strong>{{ d1.name }}</strong>
+              ({{ d1.total_points }}) และมี win rate ประมาณ
+              <strong>{{ d2.win_rate|round(1) }}%</strong> จึงถือว่า
+              <strong>{{ d2.name }}</strong> “มีโอกาสชนะมากกว่า” ในเชิงสถิติ
+              {% else %}
+              จากข้อมูลใน dataset นี้ ทั้งสองคนมีคะแนนรวมใกล้เคียงกันมาก
+              ทำให้บอกได้ยากว่าใครมีโอกาสชนะมากกว่าจากสถิติอย่างเดียว
+              {% endif %}
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- YEAR-BY-YEAR ANALYSIS -->
+          <div class="panel">
+            <div class="table-toolbar">
+              <div>
+                <h2>Year-by-Year Points – Main vs Sprint (Max vs Lando)</h2>
+                <p>
+                  แสดงคะแนนของ Max และ Lando แยกตามปี และแยกระหว่าง
+                  <span class="tag">Main Race</span> กับ
+                  <span class="tag">Sprint Race</span> เพื่อดูแนวโน้ม performance รายปี
+                </p>
+              </div>
+              <div class="table-search">
+                <input type="text" id="yearSplitSearch" placeholder="ค้นหาตามปีหรือชื่อ..."
+                  onkeyup="filterTable('yearPointsTable', 'yearSplitSearch')" />
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table id="yearPointsTable">
+                <thead>
+                  <tr>
+                    <th>Year</th>
+                    <th>Driver</th>
+                    <th>Main Points</th>
+                    <th>Sprint Points</th>
+                    <th>Total Points</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for p in year_points %}
+                  <tr>
+                    <td>{{ p.year }}</td>
+                    <td>{{ p.name }}</td>
+                    <td>{{ p.main_points }}</td>
+                    <td>{{ p.sprint_points }}</td>
+                    <td>{{ p.total_points }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+            <canvas id="yearSplitChart" height="150" style="margin-top: 16px;"></canvas>
+          </div>
+        </section>
+
+        <!-- =======================================
+             SECTION: ทีม & สนาม · TEAMS & CIRCUITS
+        ======================================== -->
+        <section class="section-block" id="teams-circuits">
+          <div class="section-header">
+            <div>
+              <div class="section-kicker">ทีม · สนาม · Teams & Circuits</div>
+              <h2 class="section-title">Grand Prix Winners, Teams & Tracks</h2>
+              <p class="section-desc">
+                ดูภาพรวมว่าทีมไหนชนะที่สนามใดบ่อยที่สุด รายชื่อทีม-สนามทั้งหมด
+                และสถิติ Fastest Lap ต่อสนาม
+              </p>
+            </div>
+            <div class="section-tags">
+              <span class="section-tag-pill">Teams</span>
+              <span class="section-tag-pill">Circuits</span>
+              <span class="section-tag-pill">Fastest Lap</span>
+            </div>
+          </div>
+
+          <!-- Race Winners Summary – collapsible + scroll + search -->
+          <div class="panel panel-collapsible">
+            <div class="panel-header-row" onclick="toggleSection('race-summary-body','race-summary-arrow')">
+              <div>
+                <h2>Race Winners Summary</h2>
+                <div class="panel-sub">
+                  สรุปผู้ชนะในแต่ละสนาม พร้อมทีมที่ใช้ · กดเพื่อแสดง/ซ่อน · เลื่อนดูได้ด้านใน
+                </div>
+              </div>
+              <span id="race-summary-arrow" class="chevron">▸</span>
+            </div>
+
+            <div id="race-summary-body" style="display:none;">
+              <div class="table-toolbar" style="margin-top:8px;">
+                <div>
+                  <p class="panel-sub">
+                    สามารถค้นหาด้วยชื่อสนาม, นักขับ หรือปีได้จากช่องด้านขวา
+                  </p>
+                </div>
+                <div class="table-search">
+                  <input type="text" id="raceSummarySearch" placeholder="ค้นหา Grand Prix / ปี / นักขับ..."
+                    onkeyup="filterTable('raceSummaryTable','raceSummarySearch')" />
+                </div>
+              </div>
+              <div class="scroll-table-wrapper">
+                <table id="raceSummaryTable">
+                  <thead>
+                    <tr>
+                      <th>Year</th>
+                      <th>Grand Prix</th>
+                      <th>Date</th>
+                      <th>Winner</th>
+                      <th>Team</th>
+                      <th>Laps</th>
+                      <th>Time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for row in race_summary %}
+                    <tr>
+                      <td>{{ row[6] }}</td>
+                      <td>{{ row[0] }}</td>
+                      <td>{{ row[1] }}</td>
+                      <td>{{ row[2] }}</td>
+                      <td>{{ row[3] }}</td>
+                      <td>{{ row[4] }}</td>
+                      <td>{{ row[5] }}</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="panel">
+            <div class="two-column">
+              <!-- Sprint Outcomes (table + pie chart) -->
+              <!-- ตารางซ้าย: Sprint Outcomes -->
+              <div class="panel">
+                <div class="table-toolbar">
+                  <div>
+                    <h2>Sprint Outcomes</h2>
+                    <p>
+                      ผลลัพธ์ของ sprint race แต่ละครั้งถูก mapping จากตาราง <code>status</code> :
+                      <span class="tag">Finished</span>,
+                      <span class="tag">DNF</span>,
+                      <span class="tag">Disqualified</span>
+                    </p>
+                  </div>
+                  <div class="table-search">
+                    <input type="text" id="seasonsOverviewSearch" placeholder="ค้นหาปี..."
+                      onkeyup="filterTable('seasonsOverviewTable','seasonsOverviewSearch')" />
+                  </div>
+                </div>
+
+                <div class="table-wrapper">
+                  <table id="outcomeTable">
+                    <thead>
+                      <tr>
+                        <th>Outcome</th>
+                        <th>Count</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for o in sprint_outcome_data %}
+                      <tr>
+                        <td>{{ o.label }}</td>
+                        <td>{{ o.count }}</td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+                <div class="chart-narrow">
+                  <canvas id="outcomePieChart" height="110"></canvas>
+                </div>
+              </div>
+              
+              <!-- BASIC INFO: TEAMS -->
+              <!-- ตารางขวา: Constructors List -->
+              <div class="panel">
+                <div class="table-toolbar">
+                  <div>
+                    <h2>Teams – Constructors List</h2>
+                    <p>รายชื่อทีม (Constructors) ทั้งหมดในฐานข้อมูล พร้อมสัญชาติของทีม</p>
+                  </div>
+                  <div class="table-search">
+                    <input type="text" id="seasonConstructorSearch" placeholder="ค้นหาปีหรือชื่อทีม..."
+                      onkeyup="filterTable('seasonConstructorTable','seasonConstructorSearch')" />
+                  </div>
+                </div>
+
+                <div class="table-wrapper">
+                  <table id="teamsTable">
+                    <thead>
+                      <tr>
+                        <th>Team Name</th>
+                        <th>Nationality</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for t in teams_basic %}
+                      <tr>
+                        <td>{{ t[0] }}</td>
+                        <td>{{ t[1] }}</td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+    </div>
+
+    <!-- BASIC INFO: CIRCUITS -->
+    <div class="panel">
+      <div class="table-toolbar">
+        <div>
+          <h2>Circuits – All Tracks</h2>
+          <p>รายชื่อสนามแข่งขันทั้งหมด พร้อมเมืองและประเทศ จากตาราง <code>circuits</code></p>
+        </div>
+        <div class="table-search">
+          <input type="text" id="circuitSearch" placeholder="ค้นหาสนาม / เมือง / ประเทศ..."
+            onkeyup="filterTable('circuitsTable','circuitSearch')" />
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="circuitsTable">
+          <thead>
+            <tr>
+              <th>Circuit</th>
+              <th>Location</th>
+              <th>Country</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in circuits_basic %}
+            <tr>
+              <td>{{ c[0] }}</td>
+              <td>{{ c[1] }}</td>
+              <td>{{ c[2] }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FASTEST LAP PER CIRCUIT -->
+    <div class="panel">
+      <div class="table-toolbar">
+        <div>
+          <h2>Fastest Lap per Circuit</h2>
+          <p>
+            เวลาต่อรอบที่เร็วที่สุดของแต่ละสนาม (จาก <code>lap_times</code> + <code>races</code>)
+            พร้อมชื่อนักขับและปีที่ทำได้
+          </p>
+        </div>
+        <div class="table-search">
+          <input type="text" id="fastestLapSearch" placeholder="ค้นหาสนาม / นักขับ / ปี..."
+            onkeyup="filterTable('fastestLapTable','fastestLapSearch')" />
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="fastestLapTable">
+          <thead>
+            <tr>
+              <th>Circuit</th>
+              <th>Location</th>
+              <th>Country</th>
+              <th>Driver</th>
+              <th>Year</th>
+              <th>Lap Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in circuit_fastest_laps %}
+            <tr>
+              <td>{{ f[0] }}</td>
+              <td>{{ f[1] }}</td>
+              <td>{{ f[2] }}</td>
+              <td>{{ f[3] }}</td>
+              <td>{{ f[4] }}</td>
+              <td>{{ f[5] }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    </section>
+
+    <!-- =========================
+             SECTION: ฤดูกาล · SEASONS
+        ========================== -->
+    <section class="section-block" id="seasons">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">ฤดูกาล · Seasons</div>
+          <h2 class="section-title">Season Dynamics & Sprint Trend</h2>
+          <p class="section-desc">
+            วิเคราะห์ภาพรวมของแต่ละฤดูกาล: จำนวนสนาม, ความหลากหลายของผู้ชนะ,
+            ทีมและนักขับที่เด่นในแต่ละปี และจำนวน Sprint Races ต่อปี
+          </p>
+        </div>
+        <div class="section-tags">
+          <span class="section-tag-pill">Season Trend</span>
+          <span class="section-tag-pill">Winners</span>
+          <span class="section-tag-pill">Top Teams</span>
+          <span class="section-tag-pill">Top Drivers</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="two-column">
+          <!-- ตารางซ้าย: Seasons Overview -->
+          <div>
+            <div class="table-toolbar">
+              <div>
+                <h3>Seasons Overview</h3>
+                <p>ข้อมูลภาพรวมของแต่ละปี เช่น จำนวนสนาม และจำนวนผู้ชนะที่ไม่ซ้ำกัน</p>
+              </div>
+              <div class="table-search">
+                <input type="text" id="seasonsOverviewSearch" placeholder="ค้นหาปี..."
+                  onkeyup="filterTable('seasonsOverviewTable','seasonsOverviewSearch')" />
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table id="seasonsOverviewTable">
+                <thead>
+                  <tr>
+                    <th>Year</th>
+                    <th>Total Races</th>
+                    <th>Unique Winners</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for s in seasons_overview %}
+                  {% set unique = (season_unique_winners | selectattr('0','equalto', s[0]) | list) %}
+                  <tr>
+                    <td>{{ s[0] }}</td>
+                    <td>{{ s[1] }}</td>
+                    <td>{{ unique[0][1] if unique else '–' }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ตารางขวา: Top Constructor per Season -->
+          <div>
+            <div class="table-toolbar">
+              <div>
+                <h3>Top Constructor per Season</h3>
+                <p>ทีมที่ทำคะแนนรวมสูงสุดของแต่ละฤดูกาล</p>
+              </div>
+              <div class="table-search">
+                <input type="text" id="seasonConstructorSearch" placeholder="ค้นหาปีหรือชื่อทีม..."
+                  onkeyup="filterTable('seasonConstructorTable','seasonConstructorSearch')" />
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table id="seasonConstructorTable">
+                <thead>
+                  <tr>
+                    <th>Year</th>
+                    <th>Team</th>
+                    <th>Total Points</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in season_constructor_points %}
+                  <tr>
+                    <td>{{ row[0] }}</td>
+                    <td>{{ row[1] }}</td>
+                    <td>{{ row[2] }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEASON TOP DRIVERS -->
+      <div class="panel">
+        <div class="table-toolbar">
+          <div>
+            <h2>Top Driver per Season</h2>
+            <p>นักขับที่ทำคะแนนรวมสูงสุดในแต่ละฤดูกาล</p>
+          </div>
+          <div class="table-search">
+            <input type="text" id="seasonDriverSearch" placeholder="ค้นหาปีหรือชื่อนักขับ..."
+              onkeyup="filterTable('seasonDriverTable','seasonDriverSearch')" />
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="seasonDriverTable">
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th>Driver</th>
+                <th>Total Points</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in season_driver_points %}
+              <tr>
+                <td>{{ row[0] }}</td>
+                <td>{{ row[1] }}</td>
+                <td>{{ row[2] }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SPRINT PER YEAR (ตาราง + กราฟ) -->
+      <div class="panel">
+        <div class="table-toolbar">
+          <div>
+            <h2>Sprint Races Per Year</h2>
+            <p>
+              ใช้คำสั่ง <code>GROUP BY year</code> บนตาราง <code>races</code> + <code>sprint_results</code>
+              เพื่อดูว่าปีไหนมี sprint race มากที่สุด
+            </p>
+          </div>
+          <div class="table-search">
+            <input type="text" id="sprintYearSearch" placeholder="ค้นหาปี..."
+              onkeyup="filterTable('sprintYearTable','sprintYearSearch')" />
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="sprintYearTable">
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th>Sprint Count</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for y in sprint_year_data %}
+              <tr>
+                <td>{{ y.year }}</td>
+                <td>{{ y.sprint_count }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <canvas id="sprintYearChart" height="130" style="margin-top: 10px;"></canvas>
+      </div>
+    </section>
+    </main>
+  </div>
+  </div>
+
+  <!-- CHART SCRIPTS -->
+  <script>
+    const driverData = {{ drivers_data | tojson }};
+    const sprintYearData = {{ sprint_year_data | tojson }};
+    const outcomeData = {{ sprint_outcome_data | tojson }};
+    const compareData = {{ driver_comparison | tojson }};
+    const yearPoints = {{ year_points | tojson }};
+
+    // Top Sprint Drivers
+    new Chart(document.getElementById("driverBarChart"), {
+      type: "bar",
+      data: {
+        labels: driverData.map(x => x.name),
+        datasets: [{
+          label: "Sprint Points",
+          data: driverData.map(x => x.points),
+          backgroundColor: "#f97316"
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: {
+            ticks: { color: "#e5e7eb" },
+            grid: { display: false }
+          },
+          y: {
+            ticks: { color: "#9ca3af" },
+            grid: { color: "#1f2937" }
+          }
+        }
+      }
+    });
+
+    // Sprint Races Per Year
+    new Chart(document.getElementById("sprintYearChart"), {
+      type: "line",
+      data: {
+        labels: sprintYearData.map(x => x.year),
+        datasets: [{
+          label: "Sprint Races",
+          data: sprintYearData.map(x => x.sprint_count),
+          borderColor: "#38bdf8",
+          backgroundColor: "rgba(56, 189, 248, 0.2)",
+          fill: true,
+          tension: 0.25
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: {
+            ticks: { color: "#e5e7eb" },
+            grid: { display: false }
+          },
+          y: {
+            ticks: { color: "#9ca3af" },
+            grid: { color: "#1f2937" }
+          }
+        }
+      }
+    });
+
+    // Sprint Outcomes Pie
+    new Chart(document.getElementById("outcomePieChart"), {
+      type: "pie",
+      data: {
+        labels: outcomeData.map(x => x.label),
+        datasets: [{
+          data: outcomeData.map(x => x.count),
+          backgroundColor: ["#22c55e", "#ef4444", "#f97316"]
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: "bottom", labels: { color: "#e5e7eb" } }
+        }
+      }
+    });
+
+    // Head-to-Head Points (stacked main + sprint)
+    const names = compareData.map(x => x.name);
+    const mainPoints = compareData.map(x => x.main_points);
+    const sprintPoints = compareData.map(x => x.sprint_points);
+
+    new Chart(document.getElementById("headToHeadPointsChart"), {
+      type: "bar",
+      data: {
+        labels: names,
+        datasets: [
+          {
+            label: "Main Race Points",
+            data: mainPoints,
+            backgroundColor: "#22c55e"
+          },
+          {
+            label: "Sprint Points",
+            data: sprintPoints,
+            backgroundColor: "#f97316"
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: "top", labels: { color: "#e5e7eb" } }
+        },
+        scales: {
+          x: {
+            stacked: false,
+            ticks: { color: "#e5e7eb" },
+            grid: { display: false }
+          },
+          y: {
+            beginAtZero: true,
+            ticks: { color: "#9ca3af" },
+            grid: { color: "#111827" }
+          }
+        }
+      }
+    });
+
+    // Year-by-Year Split Chart
+    const yearSet = new Set(yearPoints.map(p => p.year));
+    const years = Array.from(yearSet).sort();
+
+    function seriesFor(driverName, field) {
+      return years.map(y => {
+        const row = yearPoints.find(p => p.year === y && p.name === driverName);
+        return row ? row[field] : 0;
+      });
+    }
+
+    const maxMain = seriesFor("Max Verstappen", "main_points");
+    const maxSprint = seriesFor("Max Verstappen", "sprint_points");
+    const landoMain = seriesFor("Lando Norris", "main_points");
+    const landoSprint = seriesFor("Lando Norris", "sprint_points");
+
+    new Chart(document.getElementById("yearSplitChart"), {
+      type: "bar",
+      data: {
+        labels: years,
+        datasets: [
+          {
+            label: "Max – Main",
+            data: maxMain,
+            backgroundColor: "#0ea5e9"
+          },
+          {
+            label: "Max – Sprint",
+            data: maxSprint,
+            backgroundColor: "#38bdf8"
+          },
+          {
+            label: "Lando – Main",
+            data: landoMain,
+            backgroundColor: "#22c55e"
+          },
+          {
+            label: "Lando – Sprint",
+            data: landoSprint,
+            backgroundColor: "#4ade80"
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: "top", labels: { color: "#e5e7eb" } }
+        },
+        scales: {
+          x: {
+            ticks: { color: "#e5e7eb" },
+            grid: { display: false },
+            title: { display: true, text: "Year", color: "#e5e7eb" }
+          },
+          y: {
+            beginAtZero: true,
+            ticks: { color: "#9ca3af" },
+            grid: { color: "#1f2937" },
+            title: { display: true, text: "Points", color: "#e5e7eb" }
+          }
+        }
+      }
+    });
+
+    function toggleSection(bodyId, iconId) {
+      const body = document.getElementById(bodyId);
+      const icon = document.getElementById(iconId);
+
+      if (!body || !icon) return;
+
+      if (body.style.display === 'none' || body.style.display === '') {
+        body.style.display = 'block';
+        icon.classList.add('open');
+        icon.textContent = '▾';
+      } else {
+        body.style.display = 'none';
+        icon.classList.remove('open');
+        icon.textContent = '▸';
+      }
+    }
+
+    function filterTable(tableId, inputId) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+
+      const filter = input.value.toLowerCase();
+      const table = document.getElementById(tableId);
+      if (!table) return;
+
+      const rows = table.getElementsByTagName("tr");
+
+      // เริ่มจาก row 1 เพราะ row 0 เป็นหัวตาราง (thead)
+      for (let i = 1; i < rows.length; i++) {
+        const cells = rows[i].getElementsByTagName("td");
+        let visible = false;
+
+        for (let j = 0; j < cells.length; j++) {
+          const text = (cells[j].textContent || cells[j].innerText).toLowerCase();
+          if (text.indexOf(filter) > -1) {
+            visible = true;
+            break;
+          }
+        }
+        rows[i].style.display = visible ? "" : "none";
+      }
+    }
+  </script>
+</body>
+
+</html>

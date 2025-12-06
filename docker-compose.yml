@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16
+    container_name: pg_formula_secure
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: labdb
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4:8
+    container_name: pgadmin_formula_secure
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: formulaadmin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+    volumes:
+      - ./Formula1-Dataset:/var/lib/pgadmin/storage
+
+  flask_app:
+    build: ./flask_app
+    container_name: flask_formula_app
+    restart: always
+    ports:
+      - "5001:5000"
+    depends_on:
+      - db
+
+volumes:
+  pgdata:
