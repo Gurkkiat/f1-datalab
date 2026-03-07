@@ -1,0 +1,118 @@
+{% extends "layout.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/teams_style.css') }}">
+{% endblock %}
+
+{% block status_pill %}
+Season Calendar · <strong>{{ season }}</strong>
+{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div class="team-card"
+        style="margin-bottom: 30px; height: auto; min-height: 120px; overflow: visible; display: flex; align-items: center; justify-content: space-between; padding: 20px 30px;">
+        <div class="card-bg-glow" style="--team-color: #22c55e; opacity: 0.15; z-index: 1;"></div>
+
+        <div style="position: relative; z-index: 2;">
+            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 5px;">
+                <span
+                    style="background: rgba(34, 197, 94, 0.2); border: 1px solid #22c55e; color: #fff; padding: 4px 10px; border-radius: 4px; font-weight: 800; font-size: 11px; letter-spacing: 1px;">
+                    WORLD CHAMPIONSHIP
+                </span>
+                <span style="color: #8b9bb4; font-size: 14px; font-family: 'Consolas', monospace;">GLOBAL
+                    CALENDAR</span>
+            </div>
+            <h1
+                style="font-size: 38px; font-weight: 900; margin: 0; color: #fff; text-transform: uppercase; letter-spacing: 1px;">
+                Season <span style="color: #22c55e;">{{ season }}</span> Calendar
+            </h1>
+        </div>
+
+        <div
+            style="position: relative; z-index: 2; display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,0.4); padding: 10px 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+            <form action="{{ url_for('seasons') }}" method="get"
+                style="margin: 0; display: flex; align-items: center; gap: 10px;">
+                <label style="color: #8b9bb4; font-size: 12px; font-weight: bold; letter-spacing: 1px;">SELECT
+                    YEAR</label>
+                <select name="year" class="f1-select" onchange="this.form.submit()"
+                    style="background: #111; border: 1px solid #22c55e; color: #fff; padding: 8px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; outline: none;">
+                    {% for y in all_years %}
+                    <option value="{{ y }}" {% if y==season %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+    </div>
+
+    <div class="teams-grid">
+        {% for race in calendar %}
+        <a href="{{ url_for('race_details', race_id=race.race_id) }}"
+            style="text-decoration: none; display: block; height: 100%;">
+            <div class="team-card"
+                style="height: 100%; min-height: 200px; padding-bottom: 5px; cursor: pointer; transition: transform 0.2s;"
+                onmouseover="this.style.transform='scale(1.02)';" onmouseout="this.style.transform='scale(1)';">
+                {# Use neon green for finished, F1 red for upcoming #}
+                {% set glow_color = '#22c55e' if race.is_done else '#e10600' %}
+                <div class="card-bg-glow" style="--team-color: {{ glow_color }};"></div>
+
+                <div class="card-content" style="position: relative; z-index: 2;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <span
+                            style="font-size: 11px; letter-spacing: 1px; font-weight: 800; background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 6px; color: #fff;">
+                            ROUND {{ race.round }}
+                        </span>
+                        {% if race.is_done %}
+                        <span
+                            style="font-size: 11px; letter-spacing: 1px; color: #22c55e; font-weight: 800; background: rgba(34, 197, 94, 0.1); padding: 4px 10px; border-radius: 6px;">FINISHED</span>
+                        {% else %}
+                        <span
+                            style="font-size: 11px; letter-spacing: 1px; color: #ffcc00; font-weight: 800; background: rgba(255, 204, 0, 0.1); padding: 4px 10px; border-radius: 6px;">UPCOMING</span>
+                        {% endif %}
+                    </div>
+
+                    <div style="margin-bottom: 25px;">
+                        <h3
+                            style="color: #fff; font-size: 22px; font-weight: 800; margin: 0 0 8px 0; text-transform: uppercase;">
+                            {{ race.gp }}</h3>
+                        <div style="color: #8b9bb4; font-size: 14px; display: flex; align-items: center; gap: 8px;">
+                            {% if race.flag != 'default.png' %}
+                            <img src="{{ url_for('static', filename='flags/' ~ race.flag) }}" alt="{{ race.location }}"
+                                style="width: 20px; border-radius: 2px;">
+                            {% endif %}
+                            <span>{{ race.location }}</span>
+                            <span style="color: rgba(255,255,255,0.2);">|</span>
+                            <span>{{ race.date }}</span>
+                        </div>
+                    </div>
+
+                    {% if race.is_done %}
+                    <div class="card-bottom"
+                        style="margin-top: auto; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: space-between;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div
+                                style="background: #e10600; color: #fff; font-size: 10px; letter-spacing: 1px; font-weight: bold; padding: 4px 8px; border-radius: 4px;">
+                                WINNER</div>
+                            <div>
+                                <div style="font-weight: 800; color: #fff; font-size: 16px;">{{ race.winner }}</div>
+                                <div style="font-size: 12px; color: #9ca3af;">{{ race.team }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="card-bottom"
+                        style="margin-top: auto; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.05);">
+                        <div
+                            style="color: #666; font-size: 13px; font-style: italic; display: flex; align-items: center; justify-content: center; width: 100%;">
+                            Ready to race...
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

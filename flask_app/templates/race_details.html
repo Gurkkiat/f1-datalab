@@ -1,0 +1,169 @@
+{% extends "layout.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/teams_style.css') }}">
+<style>
+    .results-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+
+    .results-table th,
+    .results-table td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .results-table th {
+        color: #8b9bb4;
+        font-size: 11px;
+        font-weight: bold;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .results-table td {
+        color: #fff;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .results-table tr:hover {
+        background-color: rgba(255, 255, 255, 0.02);
+    }
+</style>
+{% endblock %}
+
+{% block status_pill %}
+Season Calendar · <strong>{{ race.year }}</strong>
+{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div style="margin-bottom: 20px;">
+        <a href="{{ url_for('seasons') }}?year={{ race.year }}"
+            style="color: #22c55e; text-decoration: none; font-size: 14px; font-weight: bold;">
+            ← BACK TO CALENDAR
+        </a>
+    </div>
+
+    <div class="team-card"
+        style="margin-bottom: 30px; height: auto; display: flex; align-items: center; justify-content: space-between; padding: 20px 30px;">
+        <div class="card-bg-glow" style="--team-color: #22c55e; opacity: 0.15; z-index: 1;"></div>
+
+        <div style="position: relative; z-index: 2;">
+            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 5px;">
+                <span
+                    style="background: rgba(34, 197, 94, 0.2); border: 1px solid #22c55e; color: #fff; padding: 4px 10px; border-radius: 4px; font-weight: 800; font-size: 11px; letter-spacing: 1px;">
+                    FORMULA 1
+                </span>
+                <span style="color: #8b9bb4; font-size: 14px; font-family: 'Consolas', monospace;">{{ race.date
+                    }}</span>
+            </div>
+            <h1
+                style="font-size: 38px; font-weight: 900; margin: 0; color: #fff; text-transform: uppercase; letter-spacing: 1px;">
+                {{ race.name }} <span style="color: #22c55e;">{{ race.year }}</span>
+            </h1>
+            <div style="color: #8b9bb4; font-size: 16px; margin-top: 8px;">
+                📍 {{ race.location }}, {{ race.country }}
+            </div>
+        </div>
+
+        <div style="position: relative; z-index: 2;">
+            <a href="{{ url_for('live_tracker') }}?circuit={{ race.circuit_ref }}"
+                style="display: inline-block; background: #e10600; color: #fff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; letter-spacing: 1px; transition: background 0.2s;"
+                onmouseover="this.style.background='#c10500';" onmouseout="this.style.background='#e10600';">
+                ▶ REPLAY LIVE TIMING
+            </a>
+        </div>
+    </div>
+
+    <!-- QUALIFYING RESULTS -->
+    <div class="panel" style="margin-bottom: 30px; background: #15151e;">
+        <div class="section-header" style="margin-bottom: 10px;">
+            <h2 class="section-title" style="font-size: 20px; color: #ffcc00;">Qualifying Results</h2>
+        </div>
+
+        {% if quali %}
+        <div class="table-wrapper" style="overflow-x: auto;">
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">POS</th>
+                        <th style="width: 50px;">NO</th>
+                        <th>DRIVER</th>
+                        <th>CAR</th>
+                        <th>Q1</th>
+                        <th>Q2</th>
+                        <th>Q3</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for q in quali %}
+                    <tr>
+                        <td style="font-family: 'Consolas', monospace; color: #666; font-weight: bold;">{{ q.pos }}</td>
+                        <td style="font-family: 'Consolas', monospace; color: #22c55e; font-weight: bold;">{{ q.number
+                            }}</td>
+                        <td style="font-weight: 800; text-transform: uppercase;">{{ q.driver }}</td>
+                        <td style="color: #8b9bb4; font-size: 13px;">{{ q.team }}</td>
+                        <td style="font-family: 'Consolas', monospace;">{{ q.q1 }}</td>
+                        <td style="font-family: 'Consolas', monospace;">{{ q.q2 }}</td>
+                        <td style="font-family: 'Consolas', monospace;">{{ q.q3 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="color: #8b9bb4; font-size: 14px; font-style: italic; padding: 20px 0;">No qualifying data available
+            for this session.</div>
+        {% endif %}
+    </div>
+
+    <!-- RACE RESULTS -->
+    <div class="panel" style="margin-bottom: 30px; background: #15151e;">
+        <div class="section-header" style="margin-bottom: 10px;">
+            <h2 class="section-title" style="font-size: 20px; color: #22c55e;">Race Results</h2>
+        </div>
+
+        {% if results %}
+        <div class="table-wrapper" style="overflow-x: auto;">
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">POS</th>
+                        <th style="width: 50px;">NO</th>
+                        <th>DRIVER</th>
+                        <th>CAR</th>
+                        <th>TIME/RETIRED</th>
+                        <th style="text-align: right;">PTS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in results %}
+                    <tr>
+                        <td style="font-family: 'Consolas', monospace; color: #666; font-weight: bold;">{{ r.pos }}</td>
+                        <td style="font-family: 'Consolas', monospace; color: #22c55e; font-weight: bold;">{{ r.number
+                            }}</td>
+                        <td style="font-weight: 800; text-transform: uppercase;">{{ r.driver }}</td>
+                        <td style="color: #8b9bb4; font-size: 13px;">{{ r.team }}</td>
+                        <td style="font-family: 'Consolas', monospace;">{% if r.status == 'Finished' %}{{ r.time }}{%
+                            else %}{{ r.status }}{% endif %}</td>
+                        <td
+                            style="font-family: 'Consolas', monospace; font-weight: bold; text-align: right; color: {% if r.points > 0 %}#22c55e{% else %}#666{% endif %};">
+                            {{ r.points }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="color: #8b9bb4; font-size: 14px; font-style: italic; padding: 20px 0;">Race results are not yet
+            available.</div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

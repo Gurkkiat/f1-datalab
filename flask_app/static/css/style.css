@@ -1,0 +1,882 @@
+:root {
+    --bg-main: #050815;
+    --bg-panel: #0c1020;
+    --bg-panel-soft: #12172b;
+    --border-soft: #1f2937;
+    --accent-red: #e10600;
+    /* F1 red-ish */
+    --accent-yellow: #facc15;
+    --accent-blue: #3b82f6;
+    --text-main: #e5e7eb;
+    --text-muted: #9ca3af;
+    --chip-bg: #111827;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: radial-gradient(circle at top, #1f2937 0, #020617 55%, #000 100%);
+    color: var(--text-main);
+}
+
+/* Top nav bar – คล้าย F1.com */
+.top-bar {
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 32px;
+    background: #020308;
+    border-bottom: 1px solid #111827;
+}
+
+.top-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-size: 14px;
+    color: var(--text-main);
+}
+
+.logo-mark {
+    width: 26px;
+    height: 16px;
+    background: linear-gradient(90deg, var(--accent-red), #f97316);
+    border-radius: 999px;
+}
+
+.nav-links {
+    display: flex;
+    gap: 14px;
+    font-size: 13px;
+}
+
+.nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding-bottom: 2px;
+    border-bottom: 2px solid transparent;
+}
+
+.nav-links a.active {
+    color: #f9fafb;
+    border-color: var(--accent-red);
+}
+
+.top-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.pill {
+    border-radius: 999px;
+    padding: 4px 10px;
+    border: 1px solid #374151;
+    background: #020617;
+    font-size: 11px;
+}
+
+.live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #22c55e;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.9);
+    display: inline-block;
+    margin-right: 4px;
+}
+
+/* Page layout */
+.page {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 16px 24px 32px;
+}
+
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.4fr);
+    gap: 18px;
+    margin-bottom: 18px;
+    width: 100%;
+}
+
+.hero-main {
+    background: radial-gradient(circle at top left, #18212f 0, #050815 55%, #020617 100%);
+    border-radius: 16px;
+    padding: 18px 20px;
+    border: 1px solid #111827;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-main::before {
+    content: "";
+    position: absolute;
+    inset: -40%;
+    background: conic-gradient(from 220deg,
+            transparent 0,
+            rgba(225, 6, 0, 0.25) 14%,
+            transparent 38%,
+            transparent 100%);
+    opacity: 0.9;
+    pointer-events: none;
+}
+
+.hero-inner {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+.hero-tag span {
+    width: 22px;
+    height: 2px;
+    background: var(--accent-red);
+    border-radius: 999px;
+}
+
+.hero-title {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: 0.03em;
+}
+
+.hero-sub {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.hero-highlight {
+    margin-top: 12px;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11px;
+}
+
+.hero-chip {
+    border-radius: 999px;
+    padding: 4px 10px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    color: var(--text-main);
+}
+
+.hero-side {
+    background: var(--bg-panel);
+    border-radius: 16px;
+    padding: 14px 16px;
+    border: 1px solid #111827;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.hero-side-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+}
+
+.hero-news-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #020617;
+    border: 1px solid #111827;
+    font-size: 12px;
+}
+
+.hero-news-tag {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent-yellow);
+}
+
+.hero-news-title {
+    font-size: 13px;
+    color: #f9fafb;
+}
+
+/* Main layout: only main (ไม่มี sidebar แล้ว) */
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+}
+
+.two-column {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+}
+
+.three-column {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+@media (max-width: 1024px) {
+    .hero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .top-bar {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+}
+
+/* Summary cards */
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.card {
+    background: var(--bg-panel);
+    border-radius: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-soft);
+}
+
+.card-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+}
+
+.card-value {
+    font-size: 22px;
+    font-weight: 600;
+    color: #f9fafb;
+}
+
+/* Panels */
+.panel {
+    background: var(--bg-panel);
+    border-radius: 14px;
+    padding: 14px 16px 16px;
+    border: 1px solid var(--border-soft);
+    margin-bottom: 16px;
+}
+
+.panel h2 {
+    margin: 0 0 6px;
+    font-size: 16px;
+}
+
+.panel p {
+    margin: 4px 0 10px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+/* Section blocks (นักขับ / ทีม / สนาม / ฤดูกาล) */
+.section-block {
+    margin-top: 24px;
+    margin-bottom: 8px;
+}
+
+.section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.section-kicker {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--accent-yellow);
+    margin-bottom: 4px;
+}
+
+.section-title {
+    margin: 0;
+    font-size: 18px;
+}
+
+.section-desc {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.section-tags {
+    display: inline-flex;
+    gap: 6px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+}
+
+.section-tag-pill {
+    border-radius: 999px;
+    border: 1px solid #374151;
+    padding: 3px 8px;
+    background: #020617;
+}
+
+/* Table */
+.table-wrapper {
+    border-radius: 10px;
+    border: 1px solid #1f2937;
+    overflow: hidden;
+    background: #020617;
+    max-height: 370px;
+    overflow-y: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.table-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.table-toolbar h2 {
+    margin: 0;
+}
+
+.table-toolbar p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.table-search {
+    min-width: 160px;
+    text-align: right;
+}
+
+.table-search input {
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid #374151;
+    background: #020617;
+    color: #e5e7eb;
+    font-size: 12px;
+}
+
+.table-search input::placeholder {
+    color: #6b7280;
+}
+
+thead {
+    position: sticky;
+    top: 0;
+    background: #020617;
+    z-index: 1;
+}
+
+th,
+td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #111827;
+    text-align: left;
+    white-space: nowrap;
+}
+
+th {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+}
+
+tbody tr:nth-child(even) td {
+    background: #050816;
+}
+
+tbody tr:hover td {
+    background: #030712;
+}
+
+.tag {
+    display: inline-flex;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #111827;
+    color: var(--accent-yellow);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+/* การ์ดตารางที่ซ่อน / เลื่อนได้ */
+.panel-collapsible {
+    background: #0b0b0f;
+    border-radius: 12px;
+    border: 1px solid #24242e;
+    padding: 12px 16px;
+    margin-top: 8px;
+}
+
+.panel-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #262633;
+}
+
+.panel-header-row h2 {
+    font-size: 16px;
+    margin: 0;
+}
+
+.panel-sub {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-top: 4px;
+}
+
+.chevron {
+    font-size: 18px;
+    color: #e5e7eb;
+    transition: transform 0.15s ease;
+}
+
+.chevron.open {
+    transform: rotate(90deg);
+}
+
+.scroll-table-wrapper {
+    margin-top: 10px;
+    max-height: 320px;
+    overflow-y: auto;
+    overflow-x: auto;
+    border-radius: 8px;
+}
+
+.scroll-table-wrapper table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.scroll-table-wrapper th,
+.scroll-table-wrapper td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #262633;
+    white-space: nowrap;
+}
+
+.scroll-table-wrapper th {
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: #9ca3af;
+    background: #111118;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.scroll-table-wrapper tbody tr:nth-child(even) td {
+    background: #111118;
+}
+
+.scroll-table-wrapper tbody tr:hover td {
+    background: #181822;
+}
+
+.chart-narrow {
+    max-width: 260px;
+    margin: 10px auto 0;
+}
+
+.section-tag-pill {
+    border-radius: 999px;
+    border: 1px solid #374151;
+    padding: 4px 10px;
+    background: #020617;
+    color: var(--text-muted);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+
+    font: inherit;
+    text-transform: uppercase;
+    appearance: none;
+    -webkit-appearance: none;
+    line-height: 1;
+}
+
+.section-tag-pill:hover {
+    border-color: var(--accent-yellow);
+    color: #f9fafb;
+}
+
+.section-tag-pill.active {
+    background: var(--accent-yellow);
+    color: #111827;
+    border-color: var(--accent-yellow);
+}
+
+/* ปุ่มแดงสไตล์ F1 */
+.f1-btn-red {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #e10600;
+    /* F1 Red */
+    color: #ffffff;
+    padding: 8px 20px;
+    border-radius: 6px;
+    /* หรือ 99px ถ้าชอบมนๆ */
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: 1px solid #e10600;
+    transition: all 0.2s ease;
+}
+
+.f1-btn-red:hover {
+    background-color: #b30000;
+    /* สีเข้มขึ้นตอน Hover */
+    border-color: #b30000;
+    transform: translateY(-2px);
+    /* ลอยขึ้นนิดนึง */
+    box-shadow: 0 4px 12px rgba(225, 6, 0, 0.4);
+    /* เงาสีแดง */
+}
+
+:root {
+    --bg-deep: #050505;
+    --bg-panel: #0f1219;
+    --bg-panel-hover: #161b25;
+    --border-glass: rgba(255, 255, 255, 0.08);
+    --accent-red: #ff1e00;
+    --accent-cyan: #00f2ff;
+    --accent-gold: #ffcc00;
+    --text-main: #e0e6ed;
+    --text-muted: #8b9bb4;
+    --font-head: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: 'Consolas', 'Monaco', monospace;
+}
+
+body {
+    background-color: var(--bg-deep);
+    background-image:
+        radial-gradient(circle at 10% 10%, rgba(255, 30, 0, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 90% 90%, rgba(0, 242, 255, 0.03) 0%, transparent 40%);
+    color: var(--text-main);
+    font-family: var(--font-head);
+    margin: 0;
+}
+
+/* --- TELEMETRY TABS (ตัวช่วยแก้รก) --- */
+.dashboard-tabs {
+    display: flex;
+    gap: 2px;
+    background: #1a1f2e;
+    padding: 4px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+    width: fit-content;
+    border: 1px solid var(--border-glass);
+}
+
+.tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 10px 24px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+.tab-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.tab-btn.active {
+    background: var(--accent-red);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(255, 30, 0, 0.3);
+}
+
+/* --- GLASS PANELS (การ์ดสวยๆ) --- */
+.panel {
+    background: rgba(15, 18, 25, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border-glass);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    margin-bottom: 20px;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.card {
+    background: linear-gradient(145deg, #13161f, #0d1016);
+    border: 1px solid var(--border-glass);
+    border-radius: 12px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 60px;
+    height: 60px;
+    background: radial-gradient(circle at top right, rgba(255, 255, 255, 0.05), transparent 70%);
+}
+
+.card-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.card-value {
+    font-size: 28px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    color: #fff;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+}
+
+/* --- TABLE UPGRADE --- */
+.table-wrapper {
+    border: 1px solid var(--border-glass);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead {
+    background: #1a1f2e;
+}
+
+th {
+    padding: 12px 16px;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-glass);
+    font-size: 13px;
+    color: var(--text-main);
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+tbody tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+/* Utility */
+.text-cyan {
+    color: var(--accent-cyan);
+}
+
+.text-red {
+    color: var(--accent-red);
+}
+
+.hidden {
+    display: none;
+}
+
+/* --- FORCED HORIZONTAL SCROLL --- */
+
+/* 1. ตัว Container: ต้องยอมให้ Scroll */
+.table-scroll-x {
+    overflow-x: auto !important;
+    width: 100%;
+    -webkit-overflow-scrolling: touch;
+    /* ให้ลื่นบนมือถือ */
+    padding-bottom: 10px;
+    /* เว้นที่ให้ Scrollbar ด้านล่าง */
+}
+
+/* 2. ตัว Table: บังคับให้กว้างเท่าข้อมูลจริง (ห้ามย่อ) */
+.table-scroll-x table {
+    width: max-content;
+    /* สำคัญมาก! สั่งให้ตารางกว้างเท่าเนื้อหา */
+    border-collapse: separate;
+    /* เพื่อให้ Sticky Column ทำงานได้ดี */
+    border-spacing: 0;
+}
+
+/* 3. ตัว Cell: ห้ามขึ้นบรรทัดใหม่ */
+.table-scroll-x th,
+.table-scroll-x td {
+    white-space: nowrap;
+    /* ห้ามตัดคำ */
+    padding: 10px 14px;
+    /* เพิ่มช่องว่างให้อ่านง่าย */
+}
+
+/* 4. แต่ง Scrollbar ให้สวยเข้ากับ Dark Mode */
+.table-scroll-x::-webkit-scrollbar {
+    height: 8px;
+    /* ความสูงของแท่ง scroll แนวนอน */
+}
+
+.table-scroll-x::-webkit-scrollbar-track {
+    background: #0f1219;
+    border-radius: 4px;
+}
+
+.table-scroll-x::-webkit-scrollbar-thumb {
+    background: #333;
+    border-radius: 4px;
+}
+
+.table-scroll-x::-webkit-scrollbar-thumb:hover {
+    background: #e10600;
+    /* สีแดง F1 เวลาเอาเมาส์ชี้ */
+}
+
+/* --- F1 SEASON DROPDOWN STYLE --- */
+.season-selector-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.f1-select {
+    appearance: none;
+    /* ลบลูกศรเดิมของ Browser ทิ้ง */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    background-color: rgba(0, 0, 0, 0.4);
+    /* พื้นหลังดำโปร่งแสง */
+    color: #fff;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 16px;
+    font-weight: bold;
+
+    padding: 8px 40px 8px 15px;
+    /* เว้นที่ด้านขวาไว้ใส่ลูกศร */
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+
+    /* สร้างลูกศรด้วย CSS (หรือจะใช้รูปก็ได้) */
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23e10600%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px top 50%;
+    background-size: 12px auto;
+}
+
+.f1-select:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: #fff;
+}
+
+.f1-select:focus {
+    outline: none;
+    border-color: #e10600;
+    /* สีแดง F1 เวลาเลือก */
+    box-shadow: 0 0 10px rgba(225, 6, 0, 0.5);
+    /* เรืองแสง */
+}
+
+/* ปรับแต่ง Label */
+.season-label {
+    font-size: 12px;
+    color: #8b9bb4;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="view-transition" content="same-origin" />
+    <title>F1 DATA LAB</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-matrix@2.0.1/dist/chartjs-chart-matrix.min.js"></script>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block extra_css %}{% endblock %}
+
+    <style>
+        /* Smooth Page Transition */
+        @view-transition {
+            navigation: auto;
+        }
+
+        /* Lock Navbar to prevent flickering */
+        .top-bar {
+            view-transition-name: top-bar;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="top-bar">
+        <div class="top-left">
+            <div class="logo">
+                <img src="{{ url_for('static', filename='img/F1_App_Red_Logo_White_Background.png') }}"
+                    style="height:30px; margin-right:8px; border-radius:10px;" />
+                <span>F1 DATA LAB</span>
+            </div>
+            <nav class="nav-links">
+                <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">
+                    Dashboard
+                </a>
+
+                <a href="{{ url_for('drivers') }}" class="{{ 'active' if request.endpoint == 'drivers' else '' }}">
+                    Drivers
+                </a>
+
+                <a href="{{ url_for('teams') }}" class="{{ 'active' if request.endpoint == 'teams' else '' }}">
+                    Teams
+                </a>
+
+                <a href="{{ url_for('seasons') }}" class="{{ 'active' if request.endpoint == 'seasons' else '' }}">
+                    Seasons
+                </a>
+
+                <a href="{{ url_for('live_tracker') }}"
+                    class="{{ 'active' if request.endpoint == 'live_tracker' else '' }}">
+                    Live Timing
+                </a>
+            </nav>
+
+        </div>
+        <div class="top-right">
+            <div class="pill">
+                <span class="live-dot"></span>Live · PostgreSQL: <strong>labdb</strong>
+            </div>
+            <div class="pill">
+                {% block status_pill %}
+                System Ready
+                {% endblock %}
+            </div>
+        </div>
+    </div>
+
+    {% block content %}{% endblock %}
+
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

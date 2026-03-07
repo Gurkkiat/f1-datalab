@@ -1,0 +1,245 @@
+/* --- LAYOUT & HEADER --- */
+.teams-header {
+    margin-bottom: 30px;
+}
+
+.page-title {
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* --- FILTER BAR --- */
+.filter-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    background: #0b0b0f;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #1f2937;
+}
+
+.search-box {
+    position: relative;
+    flex-grow: 1;
+    max-width: 300px;
+}
+
+.search-box input {
+    width: 100%;
+    background: #15151e;
+    border: 1px solid #2d3748;
+    color: #fff;
+    padding: 10px 12px 10px 36px;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.search-box input:focus {
+    border-color: #e10600;
+    /* F1 Red */
+}
+
+.search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: #9ca3af;
+}
+
+.filter-tags {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+}
+
+.filter-btn {
+    background: #15151e;
+    border: 1px solid #2d3748;
+    color: #9ca3af;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: 0.2s;
+}
+
+.filter-btn:hover {
+    background: #2d3748;
+    color: #fff;
+}
+
+.filter-btn.active {
+    background: #e10600;
+    border-color: #e10600;
+    color: #fff;
+}
+
+/* --- GRID SYSTEM --- */
+.teams-grid {
+    display: grid;
+    /* Responsive Grid: อย่างน้อย 300px ต่อการ์ด ถ้าจอใหญ่ขึ้นจะเพิ่มคอลัมน์เอง */
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+}
+
+/* --- CARD DESIGN (เหมือน F1.com) --- */
+.team-card {
+    position: relative;
+    height: 220px;
+    background: #15151e;
+    /* พื้นหลังสีดำด้าน */
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid transparent;
+    /* เตรียมไว้สำหรับ hover */
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+/* เส้นขอบสีด้านขวาบนตามสีทีม */
+.team-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, transparent 50%, var(--team-color, #333) 50%);
+    opacity: 0.2;
+    transition: opacity 0.3s;
+}
+
+/* Hover Effects */
+.team-card:hover {
+    transform: translateY(-5px);
+    border-color: #2d3748;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.team-card:hover .card-bg-glow {
+    opacity: 1;
+}
+
+/* Glow Effect พื้นหลังเมื่อ Hover */
+.card-bg-glow {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, transparent 40%, var(--team-color) 150%);
+    opacity: 0.15;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+}
+
+.card-content {
+    padding: 16px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    z-index: 1;
+}
+
+/* Logo & Name */
+.card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.team-logo-container {
+    width: 40px;
+    /* ปรับขนาด Logo ตามต้องการ */
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+}
+
+.team-logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    /* ให้รูปย่อขยายโดยสัดส่วนไม่เพี้ยน */
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+    /* ใส่เงาให้ Logo ดูลอยๆ */
+}
+
+.team-name {
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #fff;
+    letter-spacing: 0.5px;
+}
+
+/* Car Image */
+.car-image-container {
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px 0;
+}
+
+.car-img {
+    width: 100%;
+    max-width: 280px;
+    height: auto;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.5));
+    transition: transform 0.3s ease;
+}
+
+.team-card:hover .car-img {
+    transform: scale(1.05) translateX(5px);
+}
+
+/* Bottom Actions */
+.card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding-top: 10px;
+}
+
+.engine-badge {
+    font-size: 11px;
+    color: #9ca3af;
+    background: #0b0b0f;
+    padding: 4px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.arrow-btn {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9ca3af;
+    border: 1px solid #2d3748;
+    border-radius: 50%;
+    transition: 0.2s;
+}
+
+.team-card:hover .arrow-btn {
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+}

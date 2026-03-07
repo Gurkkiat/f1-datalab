@@ -1,0 +1,105 @@
+{% extends "layout.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/teams_style.css') }}">
+{% endblock %}
+
+{% block status_pill %}
+Driver Standings · <strong>Season {{ season }}</strong>
+{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div class="teams-header">
+        <h1 class="page-title">Season {{ season }} Driver Standings</h1>
+        <div class="filter-container" style="border: none; background: transparent; padding: 0;">
+            <p style="color: #8b9bb4; font-size: 14px; margin: 0;">Battle for the World Championship.</p>
+        </div>
+    </div>
+
+    <div class="teams-grid">
+        {% for d in drivers %}
+        <div class="team-card" style="height: auto; min-height: 220px;" data-team="{{ d.team.lower() }}">
+
+            {# Map standard F1 team colors for the glow effect #}
+            {% set glow_color = '#333' %}
+            {% if 'red bull' in d.team.lower() %}{% set glow_color = '#3671c6' %}
+            {% elif 'ferrari' in d.team.lower() %}{% set glow_color = '#e8002d' %}
+            {% elif 'mclaren' in d.team.lower() %}{% set glow_color = '#ff8000' %}
+            {% elif 'mercedes' in d.team.lower() %}{% set glow_color = '#27f4d2' %}
+            {% elif 'williams' in d.team.lower() %}{% set glow_color = '#64c4ff' %}
+            {% elif 'aston' in d.team.lower() %}{% set glow_color = '#229971' %}
+            {% elif 'alpine' in d.team.lower() %}{% set glow_color = '#0090ff' %}
+            {% elif 'racing bulls' in d.team.lower() %}{% set glow_color = '#6692ff' %}
+            {% elif 'sauber' in d.team.lower() %}{% set glow_color = '#52e252' %}
+            {% elif 'haas' in d.team.lower() %}{% set glow_color = '#ffffff' %}
+            {% elif 'audi' in d.team.lower() %}{% set glow_color = '#f50a0a' %}
+            {% elif 'cadillac' in d.team.lower() %}{% set glow_color = '#f1c40f' %}
+            {% endif %}
+
+            <div class="card-bg-glow" style="--team-color: {{ glow_color }};"></div>
+
+            <div class="card-content" style="position: relative; z-index: 2;">
+                <div
+                    style="position: absolute; top: -16px; right: -16px; background: {{ '#ffcc00' if d.rank == 1 else '#1f2937' }}; 
+                            color: {{ '#000' if d.rank == 1 else '#fff' }}; padding: 6px 14px; 
+                            border-bottom-left-radius: 12px; font-weight: 800; font-family: 'Consolas'; font-size: 14px; box-shadow: -2px 2px 10px rgba(0,0,0,0.5);">
+                    P{{ d.rank }}
+                </div>
+
+                <div
+                    style="display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; margin-top: 10px;">
+                    <div style="flex: 1; z-index: 2;">
+                        <div
+                            style="font-size: 48px; font-weight: 900; color: rgba(255,255,255,0.05); line-height: 0.8; margin-bottom: 5px; font-family: 'Consolas', monospace;">
+                            {{ d.number if d.number else '00' }}
+                        </div>
+                        <div style="font-size: 22px; font-weight: 800; color: #fff; letter-spacing: 0.5px;">
+                            {{ d.name }}
+                        </div>
+                        <div
+                            style="font-size: 13px; color: {{ glow_color }}; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-top: 4px;">
+                            {{ d.team }}
+                        </div>
+                    </div>
+
+                    {% if d.image != 'default.png' %}
+                    <div
+                        style="width: 130px; height: 140px; margin-right: -10px; margin-bottom: -20px; position: relative;">
+                        <img src="{{ url_for('static', filename='drivers_pic/' + d.image) }}" alt="{{ d.name }}"
+                            style="width: 100%; height: 100%; object-fit: cover; object-position: top center; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.6)); -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%); mask-image: linear-gradient(to bottom, black 70%, transparent 100%); transition: transform 0.3s ease;">
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div
+                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: rgba(0,0,0,0.4); padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05);">
+                    <div>
+                        <div style="font-size: 11px; color: #9ca3af; letter-spacing: 1px;">KEY POINTS</div>
+                        <div
+                            style="font-size: 20px; font-weight: 800; color: #fff; font-family: 'Consolas', monospace;">
+                            {{ d.points }}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 11px; color: #9ca3af; letter-spacing: 1px;">RACE WINS</div>
+                        <div
+                            style="font-size: 20px; font-weight: 800; color: #ffcc00; font-family: 'Consolas', monospace;">
+                            {{ d.wins }}</div>
+                    </div>
+                </div>
+
+                <div class="card-bottom"
+                    style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(255, 255, 255, 0.05);">
+                    <span class="engine-badge" style="background: rgba(255,255,255,0.05); color: #ccc;">{{ d.nation
+                        }}</span>
+                    <div class="arrow-btn"
+                        style="border-radius: 6px; font-family: 'Consolas', monospace; font-size: 12px; width: auto; padding: 4px 10px; font-weight: bold; background: #fff; color: #000;">
+                        {{ d.code }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

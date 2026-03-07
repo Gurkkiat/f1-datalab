@@ -1,0 +1,107 @@
+{% extends "layout.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/teams_style.css') }}">
+{% endblock %}
+
+{% block status_pill %}
+Teams Overview · <strong>2025 Grid</strong>
+{% endblock %}
+
+{% block content %}
+<div class="page">
+
+    <div class="teams-header">
+        <h1 class="page-title">F1 Teams 2025</h1>
+
+        <div class="filter-container">
+            <div class="search-box">
+                <input type="text" id="teamSearch" placeholder="Find a team..." onkeyup="filterTeams()">
+                <span class="search-icon">🔍</span>
+            </div>
+
+            <div class="filter-tags">
+                <button class="filter-btn active" onclick="filterByEngine('all', this)">All Engines</button>
+                {% for eng in engines %}
+                <button class="filter-btn" onclick="filterByEngine('{{ eng }}', this)">{{ eng }}</button>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="teams-grid" id="teamsGrid">
+        {% for team in teams %}
+        <div class="team-card" data-name="{{ team.name.lower() }}" data-engine="{{ team.engine }}">
+
+            <div class="card-bg-glow" style="--team-color: {{ team.color }};"></div>
+
+            <div class="card-content">
+                <div class="card-top">
+                    <div class="team-logo-container">
+                        <img src="{{ url_for('static', filename='img/' + team.logo) }}" alt="{{ team.name }} Logo"
+                            class="team-logo-img">
+                    </div>
+                    <div class="team-name">{{ team.name }}</div>
+                </div>
+            
+                <div class="car-image-container">
+                    <img src="{{ url_for('static', filename='img/' + team.img) }}" alt="{{ team.name }} Car" class="car-img">
+                </div>
+            
+                <div class="card-bottom">
+                    <span class="engine-badge">{{ team.engine }}</span>
+                    <div class="arrow-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 18l6-6-6-6" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // --- JAVASCRIPT FOR FILTERING ---
+    let currentEngine = 'all';
+
+    function filterTeams() {
+        const searchInput = document.getElementById('teamSearch').value.toLowerCase();
+        const cards = document.querySelectorAll('.team-card');
+
+        cards.forEach(card => {
+            const name = card.getAttribute('data-name');
+            const engine = card.getAttribute('data-engine');
+
+            const matchesSearch = name.includes(searchInput);
+            const matchesEngine = (currentEngine === 'all') || (engine === currentEngine);
+
+            if (matchesSearch && matchesEngine) {
+                card.style.display = 'flex'; // Use flex to keep layout
+                // Delay for animation
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, 10);
+            } else {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(10px)';
+                setTimeout(() => {
+                    if (card.style.opacity === '0') card.style.display = 'none';
+                }, 300);
+            }
+        });
+    }
+
+    function filterByEngine(engine, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentEngine = engine;
+        filterTeams();
+    }
+</script>
+{% endblock %}
