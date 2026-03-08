@@ -1,0 +1,208 @@
+{% extends "layout.html" %}
+
+{% block extra_css %}
+<style>
+    .page {
+        padding: 40px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .stocks-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .last-updated {
+        font-family: 'Roboto Mono', monospace;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        background: #1a1a24;
+        padding: 8px 16px;
+        border-radius: 6px;
+        border: 1px solid #2a2a35;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .stocks-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+    }
+
+    .stock-card {
+        background: var(--bg-panel);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 24px;
+        transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .stock-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        border-color: #444455;
+    }
+
+    .stock-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+
+    .team-name {
+        font-weight: 800;
+        font-size: 1.2rem;
+        letter-spacing: -0.5px;
+        margin-bottom: 4px;
+    }
+
+    .stock-symbol {
+        font-family: 'Roboto Mono', monospace;
+        font-size: 0.85rem;
+        color: #888;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 3px 8px;
+        border-radius: 4px;
+    }
+
+    .price-section {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+    }
+
+    .current-price {
+        font-family: 'Roboto Mono', monospace;
+        font-size: 2.2rem;
+        font-weight: 700;
+        letter-spacing: -1px;
+    }
+
+    .change-badge {
+        font-weight: bold;
+        font-size: 0.95rem;
+        padding: 4px 10px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .change-positive {
+        background: rgba(46, 204, 113, 0.15);
+        color: #2ecc71;
+    }
+
+    .change-negative {
+        background: rgba(231, 76, 60, 0.15);
+        color: #e74c3c;
+    }
+
+    .change-neutral {
+        background: rgba(149, 165, 166, 0.15);
+        color: #95a5a6;
+    }
+
+    .airflow-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(1, 126, 206, 0.1);
+        color: #017ece;
+        border: 1px solid rgba(1, 126, 206, 0.3);
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .airflow-logo {
+        width: 14px;
+        height: 14px;
+        fill: currentColor;
+    }
+
+    /* Simple icon for Airflow */
+    .icon-spin {
+        animation: spin 4s linear infinite;
+    }
+
+    @keyframes spin {
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block status_pill %}
+Markets Overview · <strong>Live Data</strong>
+{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div class="stocks-header">
+        <div>
+            <h1 class="page-title" style="margin-bottom: 10px;">Team Stocks & Valuations</h1>
+            <div class="airflow-badge">
+                <svg class="airflow-logo icon-spin" viewBox="0 0 24 24">
+                    <path
+                        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z" />
+                </svg>
+                Powered by Apache Airflow
+            </div>
+        </div>
+
+        <div class="last-updated">
+            <span style="color: #4CAF50;">●</span>
+            DAG pipeline status:
+            <span>{% if stocks|length > 0 %}Synced at {{ stocks[0].updated }}{% else %}Waiting for pipeline{% endif
+                %}</span>
+        </div>
+    </div>
+
+    <div class="stocks-grid">
+        {% for stock in stocks %}
+        <div class="stock-card">
+            <div class="stock-top">
+                <div>
+                    <div class="team-name">{{ stock.name }}</div>
+                </div>
+                <div class="stock-symbol">{{ stock.symbol }}</div>
+            </div>
+
+            <div class="price-section">
+                <div class="current-price">${{ "%.2f"|format(stock.price) }}</div>
+
+                {% if stock.change > 0 %}
+                <div class="change-badge change-positive">
+                    ▲ {{ "%.2f"|format(stock.change) }}%
+                </div>
+                {% elif stock.change < 0 %} <div class="change-badge change-negative">
+                    ▼ {{ "%.2f"|format(stock.change|abs) }}%
+            </div>
+            {% else %}
+            <div class="change-badge change-neutral">
+                — 0.00%
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div style="grid-column: 1/-1; text-align: center; padding: 60px; color: #888;">
+        Pipeline is running, no data available yet.
+    </div>
+    {% endfor %}
+</div>
+</div>
+{% endblock %}

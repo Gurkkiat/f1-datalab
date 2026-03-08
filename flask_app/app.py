@@ -715,5 +715,29 @@ def api_historical_race():
         "drivers": drivers_data
     }
 
+@app.route("/stocks")
+def stocks():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT team_name, stock_symbol, current_price, change_percent, last_updated
+        FROM team_stocks
+        ORDER BY current_price DESC
+    """)
+    rows = cur.fetchall()
+    conn.close()
+    
+    stock_data = []
+    for r in rows:
+        stock_data.append({
+            "name": r[0],
+            "symbol": r[1],
+            "price": float(r[2]) if r[2] else 0.0,
+            "change": float(r[3]) if r[3] else 0.0,
+            "updated": r[4].strftime('%H:%M:%S') if r[4] else "-"
+        })
+        
+    return render_template("stocks.html", stocks=stock_data)
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)

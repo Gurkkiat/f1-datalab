@@ -56,6 +56,10 @@
                     class="{{ 'active' if request.endpoint == 'live_tracker' else '' }}">
                     Live Timing
                 </a>
+
+                <a href="{{ url_for('stocks') }}" class="{{ 'active' if request.endpoint == 'stocks' else '' }}">
+                    Team Stocks
+                </a>
             </nav>
 
         </div>

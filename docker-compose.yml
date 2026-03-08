@@ -37,5 +37,59 @@ services:
     depends_on:
       - db
 
+  airflow-init:
+    image: apache/airflow:2.8.2
+    container_name: airflow_init
+    environment:
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://postgres:password123@db:5432/labdb
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      _AIRFLOW_DB_UPGRADE: 'true'
+      _AIRFLOW_WWW_USER_CREATE: 'true'
+      _AIRFLOW_WWW_USER_USERNAME: admin
+      _AIRFLOW_WWW_USER_PASSWORD: admin
+      _AIRFLOW_WWW_USER_FIRSTNAME: Admin
+      _AIRFLOW_WWW_USER_LASTNAME: User
+      _AIRFLOW_WWW_USER_EMAIL: admin@example.com
+      AIRFLOW__CORE__FERNET_KEY: '46BKJoQYlPPOexq0OhDZnIlNepKFf87WFwLbfzqDDho='
+      _PIP_ADDITIONAL_REQUIREMENTS: 'yfinance'
+    depends_on:
+      - db
+    command: version
+
+  airflow-webserver:
+    image: apache/airflow:2.8.2
+    container_name: airflow_webserver
+    restart: always
+    environment:
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://postgres:password123@db:5432/labdb
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__FERNET_KEY: '46BKJoQYlPPOexq0OhDZnIlNepKFf87WFwLbfzqDDho='
+      _PIP_ADDITIONAL_REQUIREMENTS: 'yfinance'
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./airflow_dags:/opt/airflow/dags
+    command: webserver
+    depends_on:
+      - db
+
+  airflow-scheduler:
+    image: apache/airflow:2.8.2
+    container_name: airflow_scheduler
+    restart: always
+    environment:
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://postgres:password123@db:5432/labdb
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__FERNET_KEY: '46BKJoQYlPPOexq0OhDZnIlNepKFf87WFwLbfzqDDho='
+      _PIP_ADDITIONAL_REQUIREMENTS: 'yfinance'
+    volumes:
+      - ./airflow_dags:/opt/airflow/dags
+    command: scheduler
+    depends_on:
+      - db
+
 volumes:
   pgdata:
